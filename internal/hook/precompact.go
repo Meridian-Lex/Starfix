@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/meridian-lex/starfix/internal/config"
@@ -124,21 +123,6 @@ func detectNewLoop(s *state.SessionState, mode operationalMode, cfg *config.Conf
 				fmt.Sprintf("new autonomous loop detected — reset compaction count from %d", prevCount))
 		}
 	}
-}
-
-// ralphEpochToken builds a stable identifier for the current RALPH-LOOP.lock
-// file. It combines the inode number (from syscall.Stat_t) with the mtime in
-// nanoseconds so that two lock files written within the same mtime granularity
-// (e.g. on HFS+ or FAT with 1–2 s resolution) are still distinguishable.
-// If the inode cannot be obtained the token falls back to mtime-only, which is
-// still used for comparison — the caller must treat a change in token as a new
-// epoch regardless of which fallback path was taken.
-func ralphEpochToken(info os.FileInfo) string {
-	if st, ok := info.Sys().(*syscall.Stat_t); ok {
-		return fmt.Sprintf("%d:%d", st.Ino, info.ModTime().UnixNano())
-	}
-	// Fallback: mtime only (less robust but safe on exotic filesystems).
-	return fmt.Sprintf("mtime:%d", info.ModTime().UnixNano())
 }
 
 // detectRalphLoopReset checks for a new or first-time ralph loop and resets state

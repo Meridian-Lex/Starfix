@@ -7,6 +7,28 @@ directives, project state. Starfix detects compaction and injects critical conte
 back automatically. It also tracks compaction frequency and escalates to Fleet Admiral
 via Telegram when sessions are under sustained pressure.
 
+## Project rules (`starfix inject`)
+
+Puts a project's own rule files into the session verbatim, on any platform. A manifest (`.starfix.yml`) names the files:
+
+```yaml
+parts: 8
+files:
+  - path/to/rules.md
+newest:
+  - glob: path/to/handover-*.md
+    follow: 'handover-[0-9a-z-]+\.md'
+```
+
+Claude Code cuts a hook string over 10,000 characters to a preview, so the text is split. Register one `SessionStart`
+hook entry per part, with the matcher `startup|resume|clear|compact`:
+
+```text
+starfix inject --manifest /path/to/.starfix.yml --part 1
+```
+
+A file that cannot be read is named as missing, and text that needs more parts than are registered says so.
+
 ## Requirements
 
 - Go 1.24+
