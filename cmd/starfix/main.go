@@ -8,6 +8,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/meridian-lex/starfix/internal/config"
 	"github.com/meridian-lex/starfix/internal/hook"
+	"github.com/meridian-lex/starfix/internal/inject"
 	"github.com/meridian-lex/starfix/internal/state"
 )
 
@@ -64,7 +65,20 @@ func main() {
 		},
 	}
 
-	root.AddCommand(hookCmd, watchCmd)
+	var manifest string
+	var part int
+	injectCmd := &cobra.Command{
+		Use:   "inject",
+		Short: "SessionStart hook: add one part of the project's rule files to the context",
+		Args:  cobra.NoArgs,
+		Run: func(cmd *cobra.Command, args []string) {
+			fmt.Print(inject.Hook(manifest, part))
+		},
+	}
+	injectCmd.Flags().StringVar(&manifest, "manifest", ".starfix.yml", "the project's manifest")
+	injectCmd.Flags().IntVar(&part, "part", 1, "the part this hook entry prints")
+
+	root.AddCommand(hookCmd, watchCmd, injectCmd)
 	if err := root.Execute(); err != nil {
 		os.Exit(1)
 	}
